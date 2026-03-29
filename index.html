@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Proofix 🔒</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    /* Reset & base */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: #121212;
+      color: #eee;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 60px 20px;
+    }
+
+    /* Heading animation */
+    @keyframes headingGlow {
+      0%, 100% { text-shadow: 0 0 10px #ff6a00, 0 0 20px #ff6a00; transform: translateY(0); }
+      50% { text-shadow: 0 0 20px #ff9f43, 0 0 40px #ff9f43; transform: translateY(-4px); }
+    }
+
+    h1 {
+      font-size: 3rem;
+      margin-bottom: 50px;
+      text-align: center;
+      letter-spacing: 2px;
+      animation: headingGlow 3s infinite ease-in-out;
+      color: #ff6a00;
+    }
+
+    /* Container card */
+    .container {
+      width: 100%;
+      max-width: 400px;
+      background: #1e1e1e;
+      padding: 35px 25px;
+      border-radius: 16px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .container:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 45px rgba(0,0,0,0.7);
+    }
+
+    /* Inputs */
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      margin: 12px 0;
+      border-radius: 8px;
+      border: 1px solid #333;
+      background: #1e1e1e;
+      color: #eee;
+      font-size: 16px;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    input:focus {
+      border-color: #ff6a00;
+      box-shadow: 0 0 10px rgba(255,106,0,0.5);
+      outline: none;
+    }
+
+    /* Buttons */
+    button {
+      width: 100%;
+      padding: 14px 0;
+      margin-top: 15px;
+      font-size: 16px;
+      font-weight: 500;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.3s;
+      background: #ff6a00;
+      color: #121212;
+      letter-spacing: 0.5px;
+    }
+
+    button:hover {
+      background: #ff9f43;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255,159,67,0.5);
+    }
+
+    button:active {
+      transform: translateY(0);
+      box-shadow: 0 4px 10px rgba(255,159,67,0.3);
+    }
+
+    /* Result text */
+    #result {
+      margin-top: 25px;
+      font-size: 16px;
+      color: #ccc;
+      min-height: 22px;
+      text-align: center;
+      transition: color 0.3s;
+    }
+
+    /* Subtle background circles for aesthetics */
+    .circle {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.05;
+      background: #ff6a00;
+      animation: floatCircle 25s linear infinite;
+      z-index: 0;
+    }
+
+    @keyframes floatCircle {
+      0% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-50px) scale(1.1); }
+      100% { transform: translateY(0) scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+<h1>Proofix 🔒</h1>
+
+<div class="container">
+  <input id="name" placeholder="Enter Name">
+  <input id="fingerprint" placeholder="Enter Fingerprint">
+
+  <button onclick="createVault()">Create Vault</button>
+  <button onclick="verify()">Verify</button>
+  <button onclick="clearVault()">Emergency Lock 🚨</button>
+
+  <p id="result"></p>
+</div>
+
+<script>
+const API = "http://localhost:5000";
+
+async function createVault() {
+  const name = document.getElementById("name").value;
+  const fingerprint = document.getElementById("fingerprint").value;
+
+  const res = await fetch(API + "/createVault", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, fingerprint })
+  });
+
+  const data = await res.json();
+  document.getElementById("result").innerText = data.message;
+}
+
+async function verify() {
+  const name = document.getElementById("name").value;
+
+  const res = await fetch(API + "/verify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name })
+  });
+
+  const data = await res.json();
+  document.getElementById("result").innerText = data.message;
+}
+
+async function clearVault() {
+  const res = await fetch(API + "/clearVault", {
+    method: "POST"
+  });
+
+  const data = await res.json();
+  document.getElementById("result").innerText = data.message;
+}
+</script>
+
+</body>
+</html>
